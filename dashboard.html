@@ -1,0 +1,324 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AssetFlow Dashboard</title>
+
+<link rel="stylesheet" href="style.css">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+</head>
+<body>
+
+<div class="container">
+
+    <!-- Sidebar -->
+
+    <div class="sidebar">
+
+        <div class="logo">
+            <i class="fa-solid fa-cubes"></i>
+            AssetFlow
+        </div>
+
+        <ul>
+
+            <li>
+                <a href="dashboard.html">
+                    <i class="fa-solid fa-chart-line"></i>
+                    Dashboard
+                </a>
+            </li>
+
+            <li>
+                <a href="assets.html">
+                    <i class="fa-solid fa-laptop"></i>
+                    Assets
+                </a>
+            </li>
+
+            <li>
+                <a href="allocation.html">
+                    <i class="fa-solid fa-share-nodes"></i>
+                    Allocation
+                </a>
+            </li>
+
+            <li>
+                <a href="booking.html">
+                    <i class="fa-solid fa-calendar-days"></i>
+                    Booking
+                </a>
+            </li>
+
+            <li>
+                <a href="maintenance.html">
+                    <i class="fa-solid fa-screwdriver-wrench"></i>
+                    Maintenance
+                </a>
+            </li>
+
+            <li>
+                <a href="audit.html">
+                    <i class="fa-solid fa-clipboard-check"></i>
+                    Audit
+                </a>
+            </li>
+
+            <li>
+                <a href="reports.html">
+                    <i class="fa-solid fa-chart-pie"></i>
+                    Reports
+                </a>
+            </li>
+
+            <li>
+                <a href="notification.html">
+                    <i class="fa-solid fa-bell"></i>
+                    Notifications
+                </a>
+            </li>
+
+        </ul>
+
+    </div>
+
+    <!-- Main Content -->
+
+    <div class="main">
+
+        <div class="header">
+
+            <h1>Dashboard</h1>
+
+            <div class="profile">
+                👤 Rajveer
+            </div>
+
+        </div>
+
+        <!-- Hero Section -->
+
+        <div class="hero">
+
+            <div>
+                <h1>Welcome to AssetFlow</h1>
+
+                <p>
+                    Enterprise Asset & Resource
+                    Management System
+                </p>
+            </div>
+
+            <img
+            src="https://images.unsplash.com/photo-1497366754035-f200968a6e72?w=800"
+            class="hero-img">
+
+        </div>
+
+        <!-- KPI Cards -->
+
+        <div class="cards">
+
+           <div class="card available-card">
+    <h3>Total Assets</h3>
+    <p id="totalAssets">0</p>
+</div>
+
+<div class="card allocated-card">
+    <h3>Available Assets</h3>
+    <p id="availableAssets">0</p>
+</div>
+
+<div class="card maintenance-card">
+    <h3>Allocated Assets</h3>
+    <p id="allocatedAssets">0</p>
+</div>
+
+<div class="card booking-card">
+    <h3>Maintenance Assets</h3>
+    <p id="maintenanceAssets">0</p>
+</div>
+
+<div class="card transfer-card">
+    <h3>Pending Transfers</h3>
+    <p>5</p>
+</div>
+
+<div class="card return-card">
+    <h3>Upcoming Returns</h3>
+    <p>18</p>
+</div>
+
+        </div>
+
+        <!-- Recent Activities -->
+
+        <div class="table-section">
+
+            <h2>Recent Activities</h2>
+
+            <table>
+
+                <tr>
+                    <th>Activity</th>
+                    <th>User</th>
+                    <th>Date</th>
+                </tr>
+
+                <tr>
+                    <td>Asset Allocated</td>
+                    <td>Rajveer</td>
+                    <td>12 Jul 2026</td>
+                </tr>
+
+                <tr>
+                    <td>Maintenance Request Raised</td>
+                    <td>Aman</td>
+                    <td>12 Jul 2026</td>
+                </tr>
+
+                <tr>
+                    <td>Meeting Room Booked</td>
+                    <td>Priya</td>
+                    <td>11 Jul 2026</td>
+                </tr>
+
+            </table>
+
+        </div>
+
+        <!-- Recent Assets -->
+
+        
+            <div class="table-section">
+    <h2>Asset Analytics</h2>
+    <canvas id="assetChart"></canvas>
+</div>
+
+            <h2>Recent Assets</h2>
+
+           
+                <table>
+
+<tr>
+<th>Asset ID</th>
+<th>Name</th>
+<th>Status</th>
+<th>Location</th>
+</tr>
+
+<tbody id="recentAssets">
+
+</tbody>
+
+</table>
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+<script>
+
+async function loadDashboard(){
+
+try{
+
+const response = await fetch(
+"http://localhost:5000/api/assets"
+);
+
+const assets = await response.json();
+
+document.getElementById("totalAssets").innerText =
+assets.length;
+
+const available =
+assets.filter(asset =>
+asset.status === "Available"
+).length;
+
+const allocated =
+assets.filter(asset =>
+asset.status === "Allocated"
+).length;
+
+const maintenance =
+assets.filter(asset =>
+asset.status === "Maintenance"
+).length;
+
+document.getElementById("availableAssets").innerText =
+available;
+
+document.getElementById("allocatedAssets").innerText =
+allocated;
+
+document.getElementById("maintenanceAssets").innerText =
+maintenance;
+
+/* Chart */
+
+const ctx =
+document.getElementById("assetChart");
+
+new Chart(ctx,{
+type:"doughnut",
+
+data:{
+labels:[
+"Available",
+"Allocated",
+"Maintenance"
+],
+
+datasets:[{
+data:[
+available,
+allocated,
+maintenance
+]
+}]
+}
+});
+
+/* Recent Assets */
+
+let rows="";
+
+assets.forEach(asset=>{
+
+rows += `
+<tr>
+<td>${asset.asset_code}</td>
+<td>${asset.asset_name}</td>
+<td>${asset.status}</td>
+<td>${asset.location}</td>
+</tr>
+`;
+
+});
+
+document.getElementById("recentAssets").innerHTML =
+rows;
+
+}
+catch(error){
+
+console.log(error);
+
+}
+
+}
+
+loadDashboard();
+
+</script>
+</body>
+</html>
