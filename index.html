@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>AssetFlow Login</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="login-page">
+
+    <!-- Left Section -->
+
+    <div class="left-panel">
+
+        <h1>AssetFlow</h1>
+
+        <h2>Enterprise Asset Management</h2>
+
+        <p>
+            Smart platform to manage, allocate, maintain and audit
+            all organizational assets from one dashboard.
+        </p>
+
+        <div class="feature">
+            <i class="fa-solid fa-laptop"></i>
+            <span>Track All Assets</span>
+        </div>
+
+        <div class="feature">
+            <i class="fa-solid fa-share-nodes"></i>
+            <span>Easy Asset Allocation</span>
+        </div>
+
+        <div class="feature">
+            <i class="fa-solid fa-calendar-check"></i>
+            <span>Meeting Room Booking</span>
+        </div>
+
+        <div class="feature">
+            <i class="fa-solid fa-screwdriver-wrench"></i>
+            <span>Maintenance Tracking</span>
+        </div>
+
+        <div class="feature">
+            <i class="fa-solid fa-chart-column"></i>
+            <span>Analytics & Reports</span>
+        </div>
+
+    </div>
+
+    <!-- Right Section -->
+
+    <div class="right-panel">
+
+        <div class="login-box">
+
+            <h1>Welcome Back 👋</h1>
+
+            <p>Login to your account</p>
+
+            <form onsubmit="login(event)">
+
+                <div class="input-group">
+                    <i class="fa-solid fa-envelope"></i>
+                    <input id="email" type="email" placeholder="Email Address" required>
+                </div>
+
+                <div class="input-group">
+                    <i class="fa-solid fa-lock"></i>
+                    <input id="password" type="password" placeholder="Password" required>
+                </div>
+
+                <div class="login-options">
+
+                    <label>
+                        <input type="checkbox">
+                        Remember Me
+                    </label>
+
+                    <a href="#">Forgot Password?</a>
+
+                </div>
+
+                <button type="submit" class="login-btn">
+                    Login
+                </button>
+
+            </form>
+
+            <div class="footer">
+                © 2026 AssetFlow | Secure Login
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+<script>
+
+async function login(event){
+
+event.preventDefault();
+
+const email=document.getElementById("email").value;
+const password=document.getElementById("password").value;
+
+try{
+
+const response=await fetch("http://localhost:5000/api/auth/login",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+email:email,
+password:password
+})
+
+});
+
+const data=await response.json();
+
+if(data.success){
+
+alert("Login Successful");
+
+window.location.href="dashboard.html";
+
+}
+else{
+
+alert(data.message);
+
+}
+
+}
+catch(error){
+
+alert("Backend Server Not Running");
+
+console.log(error);
+
+}
+
+}
+
+</script>
+
+</body>
+</html>

@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html>
+
+<head>
+
+<title>Maintenance</title>
+
+<link rel="stylesheet" href="style.css">
+
+</head>
+
+<body>
+
+<div class="main">
+
+<h1>Maintenance Request</h1>
+
+<form id="maintenanceForm">
+
+<input
+id="asset_code"
+type="text"
+placeholder="Asset Code"
+required>
+
+<textarea
+id="issue"
+placeholder="Issue Description"
+required></textarea>
+
+<button type="submit">
+
+Submit Request
+
+</button>
+
+</form>
+
+<br>
+
+<table border="1">
+
+<tr>
+
+<th>ID</th>
+
+<th>Asset</th>
+
+<th>Issue</th>
+
+<th>Status</th>
+
+</tr>
+
+<tbody id="maintenanceBody">
+
+</tbody>
+
+</table>
+
+</div>
+
+<script>
+
+loadMaintenance();
+
+document
+.getElementById("maintenanceForm")
+.addEventListener(
+"submit",
+addMaintenance
+);
+
+async function addMaintenance(e){
+
+e.preventDefault();
+
+const asset_code=
+document.getElementById("asset_code").value;
+
+const issue=
+document.getElementById("issue").value;
+
+await fetch(
+"http://localhost:5000/api/maintenance",
+{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+asset_code,
+issue
+})
+
+});
+
+alert("Maintenance Request Added");
+
+document
+.getElementById("maintenanceForm")
+.reset();
+
+loadMaintenance();
+
+}
+
+async function loadMaintenance(){
+
+const response=
+await fetch(
+"http://localhost:5000/api/maintenance"
+);
+
+const data=
+await response.json();
+
+let rows="";
+
+data.forEach(item=>{
+
+rows+=`
+<tr>
+
+<td>${item.id}</td>
+
+<td>${item.asset_code}</td>
+
+<td>${item.issue}</td>
+
+<td>${item.status}</td>
+
+</tr>
+`;
+
+});
+
+document
+.getElementById("maintenanceBody")
+.innerHTML=rows;
+
+}
+
+</script>
+
+</body>
+
+</html>

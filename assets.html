@@ -1,0 +1,269 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>Asset Management</title>
+
+<link rel="stylesheet" href="style.css">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+<div class="sidebar">
+
+<div class="logo">
+<i class="fa-solid fa-cubes"></i>
+AssetFlow
+</div>
+
+<ul>
+<li><a href="dashboard.html"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
+<li><a href="assets.html"><i class="fa-solid fa-laptop"></i> Assets</a></li>
+<li><a href="allocation.html"><i class="fa-solid fa-share-nodes"></i> Allocation</a></li>
+<li><a href="booking.html"><i class="fa-solid fa-calendar-days"></i> Booking</a></li>
+<li><a href="maintenance.html"><i class="fa-solid fa-screwdriver-wrench"></i> Maintenance</a></li>
+<li><a href="audit.html"><i class="fa-solid fa-clipboard-check"></i> Audit</a></li>
+<li><a href="reports.html"><i class="fa-solid fa-chart-pie"></i> Reports</a></li>
+<li><a href="notification.html"><i class="fa-solid fa-bell"></i> Notifications</a></li>
+</ul>
+
+</div>
+
+<div class="main">
+
+<div class="header">
+<h1>Asset Management</h1>
+<div class="profile">👤 Rajveer</div>
+</div>
+
+<div class="search-box">
+<input type="text" placeholder="🔍 Search Assets">
+</div>
+
+<button class="add-btn" onclick="showForm()">
+<i class="fa-solid fa-plus"></i>
+Register New Asset
+</button>
+
+<div id="assetForm" class="asset-form" style="display:none;">
+
+<h2>Add New Asset</h2>
+
+<input id="asset_code" type="text" placeholder="Asset Code">
+
+<input id="asset_name" type="text" placeholder="Asset Name">
+
+<input id="category" type="text" placeholder="Category">
+
+<input id="serial_number" type="text" placeholder="Serial Number">
+
+<input id="location" type="text" placeholder="Location">
+
+<select id="status">
+<option value="Available">Available</option>
+<option value="Allocated">Allocated</option>
+<option value="Maintenance">Maintenance</option>
+</select>
+
+<button onclick="addAsset()">Save Asset</button>
+
+</div>
+
+<div class="table-section">
+
+<h2>Asset Database</h2>
+
+<table>
+
+<thead>
+<tr>
+<th>ID</th>
+<th>Code</th>
+<th>Name</th>
+<th>Category</th>
+<th>Location</th>
+<th>Status</th>
+<th>Action</th>
+</tr>
+</thead>
+
+<tbody id="assetBody">
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+
+<script>
+
+function showForm(){
+
+document.getElementById("assetForm").style.display="block";
+
+}
+
+async function loadAssets(){
+
+try{
+
+const response=await fetch(
+"http://localhost:5000/api/assets"
+);
+
+const assets=await response.json();
+
+let rows="";
+
+
+assets.forEach(asset=>{
+
+rows+=`
+<tr>
+<td>${asset.id}</td>
+<td>${asset.asset_code}</td>
+<td>${asset.asset_name}</td>
+<td>${asset.category}</td>
+<td>${asset.location}</td>
+<td>${asset.status}</td>
+
+<td>
+<button onclick="editAsset(${asset.id})">
+Edit
+</button>
+
+<button onclick="deleteAsset(${asset.id})">
+Delete
+</button>
+</td>
+
+</tr>
+`;
+
+});
+
+
+
+document.getElementById("assetBody").innerHTML=rows;
+
+}
+catch(error){
+
+console.log(error);
+
+}
+
+}
+
+async function addAsset(){
+
+const asset={
+
+asset_code:
+document.getElementById("asset_code").value,
+
+asset_name:
+document.getElementById("asset_name").value,
+
+category:
+document.getElementById("category").value,
+
+serial_number:
+document.getElementById("serial_number").value,
+
+location:
+document.getElementById("location").value,
+
+status:
+document.getElementById("status").value
+
+};
+
+try{
+
+await fetch(
+"http://localhost:5000/api/assets",
+{
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify(asset)
+
+});
+
+alert("Asset Added Successfully");
+
+loadAssets();
+
+}
+catch(error){
+
+console.log(error);
+
+}
+
+}
+
+loadAssets();
+async function deleteAsset(id){
+
+if(!confirm("Delete Asset?"))
+return;
+
+await fetch(
+`http://localhost:5000/api/assets/${id}`,
+{
+method:"DELETE"
+}
+);
+
+loadAssets();
+async function editAsset(id){
+
+const name=prompt("Enter New Asset Name");
+
+if(!name) return;
+
+await fetch(
+`http://localhost:5000/api/assets/${id}`,
+{
+method:"PUT",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+asset_name:name,
+category:"Updated",
+location:"Updated",
+status:"Available"
+})
+}
+);
+
+loadAssets();
+
+}
+
+}
+
+</script>
+
+</body>
+</html>

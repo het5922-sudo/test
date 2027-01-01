@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>AssetFlow Booking</title>
+
+<link rel="stylesheet" href="style.css">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+</head>
+
+<body>
+
+<div class="container">
+
+<!-- Sidebar -->
+
+<div class="sidebar">
+
+<div class="logo">
+
+<i class="fa-solid fa-cubes"></i>
+
+AssetFlow
+
+</div>
+
+<ul>
+
+<li><a href="dashboard.html"><i class="fa-solid fa-chart-line"></i> Dashboard</a></li>
+
+<li><a href="assets.html"><i class="fa-solid fa-laptop"></i> Assets</a></li>
+
+<li><a href="allocation.html"><i class="fa-solid fa-share-nodes"></i> Allocation</a></li>
+
+<li><a href="booking.html" class="active"><i class="fa-solid fa-calendar-days"></i> Booking</a></li>
+
+<li><a href="maintenance.html"><i class="fa-solid fa-screwdriver-wrench"></i> Maintenance</a></li>
+
+<li><a href="audit.html"><i class="fa-solid fa-clipboard-check"></i> Audit</a></li>
+
+<li><a href="reports.html"><i class="fa-solid fa-chart-pie"></i> Reports</a></li>
+
+<li><a href="notification.html"><i class="fa-solid fa-bell"></i> Notifications</a></li>
+
+</ul>
+
+</div>
+
+<!-- Main -->
+
+<div class="main">
+
+<div class="header">
+
+<h1>Meeting Room Booking</h1>
+
+<div class="profile">
+
+👤 Rajveer
+
+</div>
+
+</div>
+
+<!-- Booking Form -->
+
+<div class="table-section">
+
+<h2>
+
+<i class="fa-solid fa-calendar-plus"></i>
+
+New Booking
+
+</h2>
+
+<form id="bookingForm">
+
+<input
+type="text"
+id="employee_name"
+placeholder="Employee Name"
+required>
+
+<input
+type="text"
+id="room_name"
+placeholder="Meeting Room"
+required>
+
+<input
+type="date"
+id="booking_date"
+required>
+
+<input
+type="time"
+id="start_time"
+required>
+
+<input
+type="time"
+id="end_time"
+required>
+
+<button
+type="submit"
+class="add-btn">
+
+<i class="fa-solid fa-calendar-check"></i>
+
+Book Room
+
+</button>
+
+</form>
+
+</div>
+
+<!-- Booking History -->
+
+<div class="table-section">
+
+<h2>
+
+<i class="fa-solid fa-clock-rotate-left"></i>
+
+Booking History
+
+</h2>
+
+<table>
+
+<tr>
+
+<th>ID</th>
+
+<th>Employee</th>
+
+<th>Room</th>
+
+<th>Date</th>
+
+<th>Start</th>
+
+<th>End</th>
+
+<th>Status</th>
+
+<th>Action</th>
+
+</tr>
+
+<tbody id="bookingTable">
+
+</tbody>
+
+</table>
+
+</div>
+
+</div>
+
+</div>
+<script>
+
+loadBookings();
+
+document
+.getElementById("bookingForm")
+.addEventListener("submit",addBooking);
+
+// Add Booking
+
+async function addBooking(e){
+
+e.preventDefault();
+
+const employee_name=document.getElementById("employee_name").value;
+
+const room_name=document.getElementById("room_name").value;
+
+const booking_date=document.getElementById("booking_date").value;
+
+const start_time=document.getElementById("start_time").value;
+
+const end_time=document.getElementById("end_time").value;
+
+try{
+
+await fetch("http://localhost:5000/api/bookings",{
+
+method:"POST",
+
+headers:{
+"Content-Type":"application/json"
+},
+
+body:JSON.stringify({
+
+employee_name,
+room_name,
+booking_date,
+start_time,
+end_time
+
+})
+
+});
+
+alert("Booking Successful ✅");
+
+document
+.getElementById("bookingForm")
+.reset();
+
+loadBookings();
+
+}
+catch(err){
+
+alert("Backend Server Not Running");
+
+console.log(err);
+
+}
+
+}
+
+// Load Booking History
+
+async function loadBookings(){
+
+const response=await fetch(
+"http://localhost:5000/api/bookings"
+);
+
+const bookings=await response.json();
+
+let rows="";
+
+bookings.forEach(item=>{
+
+rows+=`
+
+<tr>
+
+<td>${item.id}</td>
+
+<td>${item.employee_name}</td>
+
+<td>${item.room_name}</td>
+
+<td>${item.booking_date}</td>
+
+<td>${item.start_time}</td>
+
+<td>${item.end_time}</td>
+
+<td>
+
+<span style="color:green;font-weight:bold;">
+
+${item.status}
+
+</span>
+
+</td>
+
+<td>
+
+<button onclick="cancelBooking(${item.id})">
+
+Cancel
+
+</button>
+
+</td>
+
+</tr>
+
+`;
+
+});
+
+document.getElementById("bookingTable").innerHTML=rows;
+
+}
+
+// Cancel Booking
+
+async function cancelBooking(id){
+
+if(confirm("Cancel this booking?")){
+
+alert("Demo Version: Booking Cancel Button Clicked");
+
+}
+
+}
+
+</script>
+
+</body>
+
+</html>
